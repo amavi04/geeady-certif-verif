@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vérification de certificat — GEEADY SENIOR</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0faf4;
+      min-height: 100vh;
+      padding: 40px 16px;
+      color: #1a1a1a;
+    }
+    .header { text-align: center; margin-bottom: 36px; }
+    .logo-circle {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: #e1f5ee; border: 2px solid #1D9E75;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px;
+    }
+    .logo-circle svg { width: 38px; height: 38px; }
+    .org-name { font-size: 22px; font-weight: 700; color: #085041; letter-spacing: 0.5px; }
+    .org-sub  { font-size: 13px; color: #0F6E56; margin-top: 4px; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #c8e6d0;
+      border-radius: 14px;
+      padding: 32px;
+      max-width: 500px;
+      margin: 0 auto;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .card-title { font-size: 16px; font-weight: 600; color: #085041; margin-bottom: 6px; }
+    .card-desc  { font-size: 13px; color: #555; margin-bottom: 22px; line-height: 1.6; }
+
+    .input-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .input-row input {
+      flex: 1; padding: 11px 14px;
+      border: 1px solid #a8d4b4; border-radius: 8px;
+      font-size: 15px; outline: none;
+      transition: border-color .2s;
+      text-transform: uppercase;
+    }
+    .input-row input:focus { border-color: #1D9E75; box-shadow: 0 0 0 3px rgba(29,158,117,0.15); }
+    .input-row button {
+      padding: 11px 20px;
+      background: #1D9E75; color: #fff;
+      border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: background .2s;
+    }
+    .input-row button:hover { background: #0F6E56; }
+    .input-row button:active { transform: scale(0.98); }
+
+    .hint { font-size: 12px; color: #888; margin-bottom: 22px; }
+
+    .result-box { border-radius: 10px; padding: 18px; margin-top: 4px; display: none; }
+    .result-box.valid   { background: #e1f5ee; border: 1px solid #5DCAA5; }
+    .result-box.invalid { background: #fdf0f0; border: 1px solid #f0b0b0; }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600;
+      padding: 5px 14px; border-radius: 20px;
+      margin-bottom: 14px;
+    }
+    .status-badge.v { background: #9FE1CB; color: #085041; }
+    .status-badge.i { background: #F7C1C1; color: #791F1F; }
+
+    .cert-field {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.07);
+      font-size: 13px; gap: 12px;
+    }
+    .cert-field:last-child { border-bottom: none; }
+    .cert-label { color: #555; white-space: nowrap; }
+    .cert-value { font-weight: 600; color: #085041; text-align: right; }
+    .cert-value.red { color: #A32D2D; }
+
+    .divider { border: none; border-top: 1px solid #d8eedd; margin: 22px 0; }
+
+    .samples-title { font-size: 12px; color: #888; margin-bottom: 8px; }
+    .sample-pills  { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      font-size: 12px; padding: 5px 12px;
+      border: 1px solid #5DCAA5; border-radius: 20px;
+      color: #0F6E56; cursor: pointer; background: #f0faf4;
+      transition: background .15s;
+    }
+    .pill:hover { background: #c8edd9; }
+
+    .footer {
+      text-align: center; margin-top: 28px;
+      font-size: 12px; color: #888;
+    }
+    .footer a { color: #0F6E56; text-decoration: none; }
+
+    @media (max-width: 480px) {
+      .card { padding: 20px; }
+      .input-row { flex-direction: column; }
+      .input-row button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <img src="Image2.png" alt="Logo GEEADY SENIOR" style="width:150px; height:150px; object-fit:contain; margin: 0 auto ; display:block;"/>
+
+    <div class="org-name">GEEADY SENIOR</div>
+    <div class="org-sub">Vérification officielle de certificat</div>
+  </header>
+
+  <div class="card">
+    <div class="card-title">Vérifier un certificat</div>
+    <div class="card-desc">
+      Entrez le numéro de certificat inscrit sur l'attestation pour confirmer son authenticité.
+    </div>
+
+    <div class="input-row">
+      <input
+        type="text"
+        id="cert-input"
+        placeholder="Ex : GS-2026-001"
+        oninput="this.value = this.value.toUpperCase()"
+        onkeydown="if(event.key==='Enter') verify()"
+      />
+      <button onclick="verify()">Vérifier</button>
+    </div>
+    <div class="hint">Le numéro se trouve en bas à gauche de l'attestation.</div>
+
+    <div class="result-box" id="result-box">
+      <div class="status-badge" id="status-badge"></div>
+      <div id="result-fields"></div>
+    </div>
+
+    <hr class="divider"/>
+
+    <div>
+      <div class="samples-title">Tester avec un exemple :</div>
+      <div class="sample-pills">
+        <span class="pill" onclick="testCert('GS-2026-001')">GS-2026-001</span>
+        <span class="pill" onclick="testCert('GS-2026-002')">GS-2026-002</span>
+        <span class="pill" onclick="testCert('GS-2026-003')">GS-2026-003</span>
+        <span class="pill" onclick="testCert('GS-2026-999')">GS-2026-999 (invalide)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Un doute ? Contactez-nous : <a href="mailto:contact@geeadysenior.org">contact@geeadysenior.org</a>
+  </div>
+
+  <script>
+    /*
+     * ============================================================
+     *  BASE DE DONNÉES DES CERTIFICATS
+     *  → Ajoutez chaque nouveau certificat ici dans ce format :
+     *  "NUMERO": {
+     *    nom: "Prénom NOM",
+     *    evenement: "Nom de l'activité",
+     *    date: "JJ mois AAAA",
+     *    lieu: "Ville, Pays",
+     *    delivre_par: "Prénom NOM — Titre"
+     *  },
+     * ============================================================
+     */
+    const CERTIFICATS = {
+      "GS-2026-001": {
+        nom:         "Kouadio Houphouet Junior",
+        evenement:   "Sortie fraternelle — Forêt du Banco",
+        date:        "21 février 2026",
+        lieu:        "Abidjan, Côte d'Ivoire",
+        delivre_par: "Jean-Nicaise AKAFFOU — Président du Conseil d'Administration"
+      },
+      "GS-2026-002": {
+        nom:         "Aya Koné Marie-Claire",
+        evenement:   "Sortie fraternelle — Forêt du Banco",
+        date:        "21 février 2026",
+        lieu:        "Abidjan, Côte d'Ivoire",
+        delivre_par: "Jean-Nicaise AKAFFOU — Président du Conseil d'Administration"
+      },
+      "GS-2026-003": {
+        nom:         "Kouassi Franck Olivier",
+        evenement:   "Sortie fraternelle — Forêt du Banco",
+        date:        "21 février 2026",
+        lieu:        "Abidjan, Côte d'Ivoire",
+        delivre_par: "Jean-Nicaise AKAFFOU — Président du Conseil d'Administration"
+      }
+      /* Ajoutez vos certificats ici... */
+    };
+
+    function verify() {
+      const val = document.getElementById('cert-input').value.trim().toUpperCase();
+      const box    = document.getElementById('result-box');
+      const badge  = document.getElementById('status-badge');
+      const fields = document.getElementById('result-fields');
+
+      box.style.display = 'block';
+      box.className = 'result-box';
+
+      if (!val) {
+        box.classList.add('invalid');
+        badge.className = 'status-badge i';
+        badge.innerHTML = '✗ Veuillez saisir un numéro';
+        fields.innerHTML = '';
+        return;
+      }
+
+      if (CERTIFICATS[val]) {
+        const c = CERTIFICATS[val];
+        box.classList.add('valid');
+        badge.className = 'status-badge v';
+        badge.innerHTML = '✓ Certificat valide';
+        fields.innerHTML = `
+          <div class="cert-field">
+            <span class="cert-label">N° certificat</span>
+            <span class="cert-value">${val}</span>
+          </div>
+          <div class="cert-field">
+            <span class="cert-label">Bénéficiaire</span>
+            <span class="cert-value">${c.nom}</span>
+          </div>
+          <div class="cert-field">
+            <span class="cert-label">Événement</span>
+            <span class="cert-value">${c.evenement}</span>
+          </div>
+          <div class="cert-field">
+            <span class="cert-label">Date</span>
+            <span class="cert-value">${c.date}</span>
+          </div>
+          <div class="cert-field">
+            <span class="cert-label">Lieu</span>
+            <span class="cert-value">${c.lieu}</span>
+          </div>
+          <div class="cert-field">
+            <span class="cert-label">Délivré par</span>
+            <span class="cert-value">${c.delivre_par}</span>
+          </div>
+        `;
+      } else {
+        box.classList.add('invalid');
+        badge.className = 'status-badge i';
+        badge.innerHTML = '✗ Certificat non reconnu';
+        fields.innerHTML = `
+          <div class="cert-field">
+            <span class="cert-label">N° saisi</span>
+            <span class="cert-value red">${val}</span>
+          </div>
+          <div class="cert-field">
+            <span class="cert-label">Statut</span>
+            <span class="cert-value red">Introuvable dans notre base</span>
+          </div>
+          <div class="cert-field">
+            <span class="cert-label">Contact</span>
+            <span class="cert-value">contact@geeadysenior.org</span>
+          </div>
+        `;
+      }
+    }
+
+    function testCert(n) {
+      document.getElementById('cert-input').value = n;
+      verify();
+    }
+  </script>
+
+</body>
+</html>
